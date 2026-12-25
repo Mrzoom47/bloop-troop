@@ -1,0 +1,24 @@
+{
+  "name": "bloop-troop",
+  "productName": "Bloop Troop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "An original third-person deep-sea survival game.",
+  "main": "desktop/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/sim.test.js && node test/sync.test.js",
+    "package": "node tools/package.js",
+    "vendor": "esbuild tools/vendor.js --bundle --format=iife --outfile=vendor/three.bundle.js",
+    "vendor:peer": "node tools/vendor-peer.js"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "@fontsource/barlow": "^5.3.1",
+    "@fontsource/big-shoulders-stencil-display": "^5.3.1",
+    "electron": "^45.8.2",
+    "esbuild": "^0.28.2",
+    "peerjs": "^1.5.5",
+    "three": "^0.188.0"
+  }
+}

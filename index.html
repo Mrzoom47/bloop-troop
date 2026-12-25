@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bloop Troop</title>
+<meta name="claude:search" content="Bloop Troop is a third-person survival game set in a sunken pumping station. Crank the pumps back to life, dodge the deep-sea locals and hop into the diving bell before it leaves. Spend brass on supplies and see how deep you can go.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<canvas id="game" aria-label="Game view"></canvas>
+<div id="hud" hidden></div>
+<main id="screens"></main>
+<div id="notice" role="status" aria-live="polite"></div>
+<noscript><p style="position:fixed;inset:20px;color:#efe3c8">Bloop Troop needs JavaScript.</p></noscript>
+<script src="vendor/three.bundle.js"></script>
+<script src="vendor/peer.bundle.js"></script>
+<script src="src/data.js"></script>
+<script src="src/sim.js"></script>
+<script src="src/sync.js"></script>
+<script src="src/art-core.js"></script>
+<script src="src/art-divers.js"></script>
+<script src="src/art-creatures.js"></script>
+<script src="src/art-station.js"></script>
+<script src="src/art-scenes.js"></script>
+<script src="src/art.js"></script>
+<script src="src/render3d.js"></script>
+<script src="src/audio.js"></script>
+<script src="src/net.js"></script>
+<script src="src/ui.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+<!DOCTYPE html><meta charset="utf-8"><style>body{margin:0;background:#04191d;color:#efe3c8;font:700 16px sans-serif;display:grid;grid-template-columns:repeat(6,1fr);gap:4px}canvas{width:100%;display:block}div{text-align:center}</style>
+<script src="../vendor/three.bundle.js"></script><script src="../src/data.js"></script><script src="../src/sim.js"></script>
+<script src="../src/art-core.js"></script><script src="../src/art-divers.js"></script><script src="../src/art-creatures.js"></script><script src="../src/art-station.js"></script><script src="../src/art-scenes.js"></script><script src="../src/art.js"></script>
+<body><script>
+const S=330, r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); r.setSize(S,S,false); FS.art.init(r);
+const ids=FS.data.divers.map(d=>d.id), errs=[];
+for(const pre of ['','brined-']) for(const id of ids){
+  const box=document.createElement('div'),c=document.createElement('canvas'); c.width=c.height=S; box.append(c,pre+id); document.body.append(box);
+  try{const p=FS.art.portraitScene(pre+id); for(let i=0;i<40;i++)p.update(i/30); r.render(p.scene,p.camera); c.getContext('2d').drawImage(r.domElement,0,0);}catch(e){errs.push(pre+id+': '+e.message)}
+}
+window.errs=errs;
+</script>

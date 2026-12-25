@@ -1,0 +1,25 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Art station</title><style>body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style><canvas id="c"></canvas>
+<script src="../vendor/three.bundle.js"></script><script src="../src/data.js"></script><script src="../src/sim.js"></script>
+<script src="../src/art-core.js"></script><script src="../src/art-divers.js"></script><script src="../src/art-creatures.js"></script><script src="../src/art-station.js"></script><script src="../src/art-scenes.js"></script><script src="../src/art.js"></script>
+<script>
+const T = THREE, r = new T.WebGLRenderer({ canvas: c, antialias: true }); r.setSize(innerWidth, innerHeight); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; FS.art.init(r); r.info.autoReset = false;
+// Several game-like views of a real level, drawn in a grid. view: {room|x,y tile, yaw, pitch, mod, who:[{kind,id,dx,dz,yaw,state}], done}
+window.views = (list, cols, o = {}) => {
+  const run = FS.sim.newRun({ diverId: 'skerry', seed: o.seed || 7 }); FS.sim.startDepth(run); const w = run.world, S = 1 / 24, rows = Math.ceil(list.length / cols), W = innerWidth / cols, H = innerHeight / rows; r.setScissorTest(true);
+  const t0 = performance.now(), st = FS.art.station(w); console.log('perf station build ms', Math.round(performance.now() - t0));
+  list.forEach((v, i) => {
+    const s = new T.Scene(), env = FS.art.environment(s, v.mod || 'none'); s.add(st.root); const bell = FS.art.bell(); bell.root.position.set(w.bell.x * S, 0, w.bell.y * S); s.add(bell.root);
+    const pumps = w.pumps.map((p) => { const m = FS.art.pump(); m.root.position.set(p.x * S, 0, p.y * S); m.root.rotation.y = -Math.atan2(w.bell.y - p.y, w.bell.x - p.x); s.add(m.root); return m; });
+    const q = v.at === 'bell' ? { x: w.bell.x / 48 - 0.5, y: w.bell.y / 48 - 0.5 } : v.pump != null ? { x: w.pumps[v.pump].x / 48 - 0.5, y: w.pumps[v.pump].y / 48 - 0.5 } : v.room != null ? { x: w.rooms[v.room].x + w.rooms[v.room].w / 2 - 0.5, y: w.rooms[v.room].y + w.rooms[v.room].h / 2 - 0.5 } : v, px = (q.x + 0.5) * 2 + (v.ox || 0), pz = (q.y + 0.5) * 2 + (v.oz || 0), yaw = v.yaw || 0, pitch = v.pitch ?? -0.2;
+    const d = FS.art.diver(v.id || 'skerry'); d.root.position.set(px, 0, pz); d.root.rotation.y = -yaw; s.add(d.root);
+    const ex = (v.who || []).map((e) => { const m = e.kind ? FS.art[e.kind](e.id) : FS.art.creature(e.id); m.root.position.set(px + Math.cos(yaw) * e.f - Math.sin(yaw) * (e.s || 0), 0, pz + Math.sin(yaw) * e.f + Math.cos(yaw) * (e.s || 0)); m.root.rotation.y = -yaw + (e.yaw ?? Math.PI); s.add(m.root); return [m, e]; });
+    const lamp = FS.art.lamp(); s.add(lamp.root); if (v.range) lamp.setRange(v.range); s.updateMatrixWorld(true);
+    for (let k = 0; k < 90; k++) { const t = k / 60 + 5; d.update(1 / 60, { speed: v.speed ?? 0.8, t, ...v.state }); for (const [m, e] of ex) m.update(1 / 60, { t, speed: 0.5, state: 'patrol', ...e.state }); pumps.forEach((m) => m.update(1 / 60, { t, progress: 0.4, cranking: v.crank, done: v.done })); bell.update(1 / 60, { t, open: v.open, alarm: v.open }); }
+    st.update(0.016, 6.5 + i); env.update(0.016, 6.5 + i); s.updateMatrixWorld(true); d.lampAnchor.getWorldPosition(lamp.root.position); lamp.root.position.x += Math.cos(yaw) * 0.12; lamp.root.position.z += Math.sin(yaw) * 0.12; lamp.root.rotation.set(0, -yaw, pitch * 0.6, 'YZX');
+    const cam = new T.PerspectiveCamera(v.fov || 62, W / H, 0.1, 80), D = v.dist || 4.6, sx = -Math.sin(yaw), sz = Math.cos(yaw); cam.position.set(px - Math.cos(yaw) * Math.cos(pitch) * D + sx * 0.7, 1.75 - Math.sin(pitch) * D, pz - Math.sin(yaw) * Math.cos(pitch) * D + sz * 0.7); cam.lookAt(cam.position.x + Math.cos(yaw) * Math.cos(pitch), cam.position.y + Math.sin(pitch), cam.position.z + Math.sin(yaw) * Math.cos(pitch)); if (v.top) { cam.position.set(px, v.top, pz + 0.1); cam.lookAt(px, 0, pz); s.fog = null; }
+    r.setViewport((i % cols) * W, innerHeight - (Math.floor(i / cols) + 1) * H, W, H); r.setScissor((i % cols) * W, innerHeight - (Math.floor(i / cols) + 1) * H, W, H); r.info.reset(); r.render(s, cam); console.log('perf view', i, 'calls', r.info.render.calls, 'tris', r.info.render.triangles);
+  });
+};
+window.title = (t0 = 6) => { const s = FS.art.titleScene(); r.setScissorTest(false); for (let k = 0; k < 90; k++) s.update(t0 + k / 60, innerWidth / innerHeight); r.info.reset(); r.render(s.scene, s.camera); console.log('perf title calls', r.info.render.calls, 'tris', r.info.render.triangles); };
+window.faces = (ids, cols, t0 = 5) => { r.setScissorTest(true); const W = innerWidth / cols; ids.forEach((id, i) => { const s = FS.art.portraitScene(id); for (let k = 0; k < 90; k++) s.update(t0 + k / 60); const y = innerHeight - (Math.floor(i / cols) + 1) * W; r.setViewport((i % cols) * W, y, W, W); r.setScissor((i % cols) * W, y, W, W); r.render(s.scene, s.camera); }); };
+</script>
